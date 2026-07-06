@@ -54,7 +54,7 @@ The system demonstrates a complete SDK-based architecture:
 | User Actions | Tracks custom actions such as like, view, click, save, share, or any action name supplied by the host app |
 | Remote Configuration | SDK settings are loaded from the backend and can be changed from the admin portal |
 | Content Filtering | Remote rules support `HIDE`, `WARNING`, and `MARK_ONLY` actions |
-| Event Sending | Events are queued and sent in batches to reduce network calls |
+| Event Sending | Events are stored in a persistent local queue and sent in batches to reduce network calls and prevent data loss |
 | Privacy | Uses anonymous local user ID without storing real personal user information |
 | Backend | API key validation, event ingestion, analytics aggregation, portal endpoints |
 | Portal | Dashboard analytics, settings management, content rules management |
@@ -67,7 +67,7 @@ The project is implemented as a full SDK-based system with five main parts:
 
 | Part | Implementation |
 |---|---|
-| Android SDK | Kotlin library module named `listsense-sdk`. It exposes a small public API and keeps tracking, queueing, networking, settings, and rule logic internal. |
+| Android SDK | Kotlin library module named `listsense-sdk`. It exposes a small public API and keeps tracking, persistent event queueing, networking, settings, and rule logic internal. |
 | Android Demo App | Kotlin app module named `app`. It demonstrates how a host application integrates the SDK with a RecyclerView feed. |
 | Backend Server | FastAPI server located in `backend`. It validates API keys, returns SDK configuration, receives event batches, and exposes portal APIs. |
 | Database | Supabase PostgreSQL stores registered apps, SDK settings, content rules, raw events, and analytics summary tables. |
@@ -571,8 +571,10 @@ The backend is responsible for:
 ## API Endpoints
 
 | Method | Endpoint | Used By | Description |
-|---|---|---|---|
+|---|---|---|
+| GET | `/` | Developer | Returns basic API information |
 | GET | `/health` | Developer | Checks that the backend is running |
+| GET | `/health/db` | Developer | Checks backend connection to Supabase |
 | GET | `/settings` | SDK | Returns remote SDK measurement settings |
 | GET | `/rules` | SDK | Returns active content filtering rules |
 | POST | `/events/batch` | SDK | Receives analytics events from the SDK |
@@ -754,6 +756,33 @@ override fun onStop() {
 
 ---
 
+## Persistent Local Event Queue
+
+The SDK includes a persistent local event queue.
+
+When an event is created, it is added to the SDK queue and stored locally using `SharedPreferences`.
+
+This helps prevent event loss in cases such as:
+
+```text
+No internet connection
+Backend server is temporarily unavailable
+The app is closed before events are sent
+The device is offline for a long time
+```
+
+When the SDK starts again, it loads the saved pending events and tries to send them to the backend.
+
+To avoid unlimited local storage growth, the SDK keeps a maximum number of pending events locally.
+
+```text
+Maximum pending events: 200
+```
+
+The queue is internal to the SDK, so the host application does not need to manage it manually.
+
+---
+
 ## Public and Internal Components
 
 | Component | Visibility | Purpose |
@@ -765,7 +794,7 @@ override fun onStop() {
 | `ListSenseEvent` | Internal | Analytics event created by the SDK |
 | `ListSenseEventType` | Internal | Internal analytics event type |
 | `VisibilityTracker` | Internal | Measures item visibility and dwell time |
-| `EventQueue` | Internal | Stores events before sending them |
+| `EventQueue` | Internal | Stores pending events in memory and SharedPreferences before sending them |
 | `EventSender` | Internal | Sends events to the backend |
 | `RemoteConfigFetcher` | Internal | Fetches settings and rules |
 | `ContentRuleEngine` | Internal | Checks text against active content rules |
@@ -930,7 +959,7 @@ See the `LICENSE` file for details.
 - Deploy the backend to Render, Railway, or another cloud hosting service.
 - Deploy the admin portal to Vercel or Netlify.
 - Add full authentication for portal users.
-- Add a persistent offline event queue using Room or DataStore.
+- Improve persistent queue storage using Room or DataStore for larger production-scale queues.
 - Add more advanced analytics filters.
 - Add more flexible rule matching, such as regex or whole-word matching.
 - Add automated tests for SDK tracking, rule matching, and backend endpoints.
