@@ -9,6 +9,8 @@
   <img src="https://img.shields.io/badge/Backend-FastAPI-green" alt="FastAPI Backend" />
   <img src="https://img.shields.io/badge/Database-Supabase%20PostgreSQL-darkgreen" alt="Supabase PostgreSQL" />
   <img src="https://img.shields.io/badge/Admin%20Portal-React%20%2B%20Vite-purple" alt="React Admin Portal" />
+  <img src="https://img.shields.io/badge/Deployment-Render-orange" alt="Render Deployment" />
+  <img src="https://img.shields.io/badge/Publishing-JitPack-brightgreen" alt="JitPack Publishing" />
 </p>
 
 ---
@@ -69,7 +71,7 @@ The project is implemented as a full SDK-based system with five main parts:
 |---|---|
 | Android SDK | Kotlin library module named `listsense-sdk`. It exposes a small public API and keeps tracking, persistent event queueing, networking, settings, and rule logic internal. |
 | Android Demo App | Kotlin app module named `app`. It demonstrates how a host application integrates the SDK with a RecyclerView feed. |
-| Backend Server | FastAPI server located in `backend`. It validates API keys, returns SDK configuration, receives event batches, and exposes portal APIs. |
+| Backend Server | FastAPI server located in `backend`. It validates API keys, returns SDK configuration, receives event batches, exposes health endpoints, and exposes portal APIs. |
 | Database | Supabase PostgreSQL stores registered apps, SDK settings, content rules, raw events, and analytics summary tables. |
 | Admin Portal | React and Vite app located in `admin-portal`. It allows managing settings, content rules, and viewing analytics dashboards. |
 
@@ -83,6 +85,45 @@ Host Android App
 ```
 
 This separation keeps the Supabase service role key only on the backend and prevents the Android app from accessing the database directly.
+
+---
+
+## Cloud Backend
+
+The FastAPI backend is deployed on Render:
+
+```text
+https://listsense-sdk.onrender.com
+```
+
+Useful backend endpoints:
+
+```text
+https://listsense-sdk.onrender.com/
+https://listsense-sdk.onrender.com/health
+https://listsense-sdk.onrender.com/health/db
+https://listsense-sdk.onrender.com/docs
+```
+
+The cloud backend connects to Supabase and allows the Android demo app and the React admin portal to work without running the backend locally.
+
+For local development, the backend can still be run at:
+
+```text
+http://127.0.0.1:8000
+```
+
+For Android emulator testing with a local backend, use:
+
+```text
+http://10.0.2.2:8000/
+```
+
+For Android testing with the cloud backend, use:
+
+```text
+https://listsense-sdk.onrender.com/
+```
 
 ---
 
@@ -170,7 +211,8 @@ ListSense/
 │   └── supabase_schema.sql       # Supabase tables, indexes, RPC functions, and demo data
 ├── docs/
 │   ├── index.html                # SDK documentation page for GitHub Pages
-│   └── images/                   # README screenshots
+│   ├── images/                   # README and documentation screenshots
+│   └── videos/                   # Demo video
 ├── gradle/                       # Gradle version catalog and wrapper files
 ├── LICENSE                       # MIT license
 ├── jitpack.yml                   # JitPack build configuration
@@ -193,6 +235,7 @@ ListSense/
 | Admin Portal | React, Vite, JavaScript |
 | Charts | Recharts |
 | API Testing | FastAPI Swagger, Postman |
+| Backend Deployment | Render |
 | SDK Publishing | JitPack / Maven publishing |
 | Documentation | Markdown, GitHub Pages-ready `docs/index.html` |
 | Version Control | Git, GitHub |
@@ -232,7 +275,9 @@ process_events_batch RPC
 get_dashboard_analytics RPC
 ```
 
-### 1. Run the Backend
+---
+
+### 1. Run the Backend Locally
 
 Create a local environment file based on the example file:
 
@@ -251,6 +296,7 @@ and fill it with your Supabase credentials:
 ```env
 SUPABASE_URL=your_supabase_project_url
 SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
 ```
 
 Then install the backend dependencies and run the server:
@@ -279,7 +325,43 @@ Health check:
 http://127.0.0.1:8000/health
 ```
 
-### 2. Run the Admin Portal
+Database health check:
+
+```text
+http://127.0.0.1:8000/health/db
+```
+
+---
+
+### 2. Use the Cloud Backend
+
+The backend is also deployed on Render:
+
+```text
+https://listsense-sdk.onrender.com
+```
+
+Cloud Swagger API documentation:
+
+```text
+https://listsense-sdk.onrender.com/docs
+```
+
+Cloud health check:
+
+```text
+https://listsense-sdk.onrender.com/health
+```
+
+Cloud database health check:
+
+```text
+https://listsense-sdk.onrender.com/health/db
+```
+
+---
+
+### 3. Run the Admin Portal
 
 Create a local environment file based on:
 
@@ -287,10 +369,16 @@ Create a local environment file based on:
 admin-portal/.env.example
 ```
 
-For local development, use:
+For local backend development, use:
 
 ```env
 VITE_API_BASE_URL=http://127.0.0.1:8000
+```
+
+For cloud backend usage, use:
+
+```env
+VITE_API_BASE_URL=https://listsense-sdk.onrender.com
 ```
 
 Then run the portal:
@@ -313,14 +401,22 @@ Use the demo API key:
 demo-api-key
 ```
 
-### 3. Run the Android Demo App
+---
+
+### 4. Run the Android Demo App
 
 Open the project in Android Studio and run the `app` module on an Android emulator.
 
-The emulator uses this backend URL:
+For local backend testing on an Android emulator, use this backend URL:
 
 ```text
 http://10.0.2.2:8000/
+```
+
+For cloud backend testing, use this backend URL:
+
+```text
+https://listsense-sdk.onrender.com/
 ```
 
 The demo app uses the API key:
@@ -329,13 +425,31 @@ The demo app uses the API key:
 demo-api-key
 ```
 
+The backend URL is configured in the Android Manifest using:
+
+```xml
+<meta-data
+    android:name="com.amit.listsense.BASE_URL"
+    android:value="https://listsense-sdk.onrender.com/" />
+```
+
+The API key is configured using:
+
+```xml
+<meta-data
+    android:name="com.amit.listsense.API_KEY"
+    android:value="demo-api-key" />
+```
+
 ---
 
 ## SDK Installation with JitPack
 
-The SDK module is prepared for publishing with JitPack.
+ListSense SDK is available through JitPack.
 
-After publishing the repository on GitHub and creating a release tag, a host Android application can add JitPack as a repository:
+### Step 1: Add JitPack Repository
+
+In the root `settings.gradle.kts` file of the host Android project:
 
 ```kotlin
 dependencyResolutionManagement {
@@ -349,25 +463,39 @@ dependencyResolutionManagement {
 }
 ```
 
-Then the host application can add the SDK dependency.
+### Step 2: Add the SDK Dependency
 
-The expected dependency format is:
+In the app module `build.gradle.kts` file:
 
 ```kotlin
 dependencies {
-    implementation("com.github.AmitYehezkel:ListSense:1.0.0")
+    implementation("com.github.Amit-Yehezkel:ListSense-SDK:v1.0.0")
 }
 ```
 
-For local development inside this repository, the demo app uses the SDK module directly:
+### Step 3: Configure the SDK
+
+In the host app `AndroidManifest.xml`:
+
+```xml
+<meta-data
+    android:name="com.amit.listsense.API_KEY"
+    android:value="demo-api-key" />
+
+<meta-data
+    android:name="com.amit.listsense.BASE_URL"
+    android:value="https://listsense-sdk.onrender.com/" />
+```
+
+The base URL must end with `/`.
+
+For local development inside this repository, the demo app can still use the SDK module directly:
 
 ```kotlin
 dependencies {
     implementation(project(":listsense-sdk"))
 }
 ```
-
-> Note: The final JitPack dependency name may change according to the GitHub username, repository name, and release tag used when the project is uploaded.
 
 ---
 
@@ -441,6 +569,32 @@ sequenceDiagram
 
     SDK-->>App: ListSense.onReady callback
     App->>SDK: attachToRecyclerView(...)
+```
+
+---
+
+## Persistent Event Queue Sequence
+
+```mermaid
+sequenceDiagram
+    participant SDK as ListSense SDK
+    participant Queue as EventQueue
+    participant Local as SharedPreferences
+    participant Backend as FastAPI Backend
+
+    SDK->>Queue: enqueue(event)
+    Queue->>Local: persist pending events
+    SDK->>Queue: getPendingEvents(limit)
+    SDK->>Backend: POST /events/batch
+
+    alt Send succeeds
+        Backend-->>SDK: success
+        SDK->>Queue: remove sent events
+        Queue->>Local: persist updated queue
+    else Send fails
+        Backend-->>SDK: error / unavailable
+        SDK->>Queue: keep events for retry
+    end
 ```
 
 ---
@@ -562,6 +716,7 @@ The backend is responsible for:
 - Storing raw events in Supabase.
 - Updating analytics summary tables.
 - Returning dashboard analytics to the admin portal.
+- Exposing health endpoints for deployment checks.
 - Separating data per application using `app_id`.
 
 ---
@@ -585,6 +740,12 @@ The backend is responsible for:
 | POST | `/portal/content-rules` | Portal | Creates a new content rule |
 | PUT | `/portal/content-rules/{rule_id}` | Portal | Updates a content rule |
 | DELETE | `/portal/content-rules/{rule_id}` | Portal | Deletes a content rule |
+
+Cloud API documentation is available at:
+
+```text
+https://listsense-sdk.onrender.com/docs
+```
 
 ---
 
@@ -611,6 +772,14 @@ The host application provides the SDK connection values using `meta-data`:
     android:name="com.amit.listsense.API_KEY"
     android:value="demo-api-key" />
 
+<meta-data
+    android:name="com.amit.listsense.BASE_URL"
+    android:value="https://listsense-sdk.onrender.com/" />
+```
+
+For local emulator testing, the backend URL can be changed to:
+
+```xml
 <meta-data
     android:name="com.amit.listsense.BASE_URL"
     android:value="http://10.0.2.2:8000/" />
@@ -898,7 +1067,7 @@ analytics_item_stats action sorting
 | Load active rules | `content_rules` | O(log n + k) | Finds active rules for one app |
 | Insert event batch | `item_events` | O(b) | b is the number of events in the batch |
 | Avoid duplicate events | `item_events` | O(log n) per event | Uses unique `(app_id, event_id)` constraint |
-| Update analytics summaries | analytics tables | O(b) | Each inserted event updates a small number of summary rows |
+| Update analytics summaries | Analytics tables | O(b) | Each inserted event updates a small number of summary rows |
 | Dashboard analytics | `item_events` / summary data | O(k) for filtered dashboard data | Reads data scoped by app and time range |
 | Top items | `analytics_item_stats` / filtered events | O(k log k) or indexed order | Uses aggregated item statistics and sorting |
 
@@ -922,14 +1091,34 @@ Expected documentation URL format:
 https://USERNAME.github.io/REPOSITORY_NAME/
 ```
 
+The documentation page includes:
+
+```text
+Overview
+Use cases
+Main features
+Product screenshots
+Demo video
+Implementation overview
+Local and cloud setup
+SDK usage
+Persistent event queue
+Dashboard guide
+Backend API
+Database structure
+System diagrams
+Security notes
+```
+
 ---
 
 ## Security Notes
 
 - The SDK uses an API key to identify the registered application.
-- Supabase service role key is stored only in the backend `.env` file.
+- Supabase service role key is stored only in the backend `.env` file or as a Render environment variable.
 - The Android app and React portal never access Supabase directly.
 - The SDK stores only an anonymous local user ID, not personal user information.
+- The SDK stores pending analytics events locally only for retry and delivery reliability.
 - Content rules, settings, and analytics data are scoped by `app_id`.
 - The demo portal uses the app API key for simplicity.
 - In a production version, the portal should use separate admin authentication and the SDK API key should not allow administrative actions.
@@ -954,11 +1143,12 @@ See the `LICENSE` file for details.
 
 ## Future Improvements
 
-- Deploy the backend to Render, Railway, or another cloud hosting service.
-- Deploy the admin portal to Vercel or Netlify.
+- Deploy the admin portal to Vercel, Netlify, or another static hosting service.
 - Add full authentication for portal users.
 - Improve persistent queue storage using Room or DataStore for larger production-scale queues.
 - Add more advanced analytics filters.
 - Add more flexible rule matching, such as regex or whole-word matching.
 - Add automated tests for SDK tracking, rule matching, and backend endpoints.
-- Add production-level API key management and separate portal admin authentication.
+- Add production-level API key management.
+- Separate SDK API keys from portal admin permissions.
+- Add support for more list frameworks beyond RecyclerView.
