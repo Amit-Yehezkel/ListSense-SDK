@@ -1,0 +1,24 @@
+<resources>
+    <string name="app_name">ListSense</string>
+
+    <!-- ListSense Demo Strings -->
+    <string name="demo_app_title">Moments</string>
+    <string name="demo_feed_title">Discover</string>
+    <string name="demo_feed_subtitle">Explore travel, food, pets, study moments, and everyday lifestyle inspiration.</string>
+    <string name="demo_sdk_status">SDK Connected</string>
+    <string name="demo_sdk_status_description">Tracking visibility, attention, actions, and rules</string>
+
+    <string name="demo_like">Like</string>
+    <string name="demo_liked">Liked</string>
+    <string name="demo_view">View</string>
+    <string name="demo_warning">Warning</string>
+    <string name="demo_marked">Marked</string>
+    <string name="demo_hidden">Hidden</string>
+
+    <string name="demo_content_warning_title">Content warning</string>
+    <string name="demo_content_marked_title">Marked by content rule</string>
+
+    <string name="demo_item_action_like">like</string>
+    <string name="demo_item_action_view">view</string>
+
+</resources>

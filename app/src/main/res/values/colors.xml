@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- ListSense Demo Colors -->
+    <color name="demo_screen_background">#F4F7FB</color>
+    <color name="demo_card_background">#FFFFFF</color>
+    <color name="demo_primary_text">#102033</color>
+    <color name="demo_secondary_text">#64748B</color>
+    <color name="demo_muted_text">#94A3B8</color>
+
+    <color name="demo_primary_blue">#2563EB</color>
+    <color name="demo_primary_blue_dark">#1D4ED8</color>
+    <color name="demo_soft_blue">#EAF3FF</color>
+
+    <color name="demo_success_green">#16A34A</color>
+    <color name="demo_soft_green">#DCFCE7</color>
+
+    <color name="demo_warning_orange">#B45309</color>
+    <color name="demo_warning_background">#FEF3C7</color>
+
+    <color name="demo_mark_blue">#1D4ED8</color>
+    <color name="demo_mark_background">#DBEAFE</color>
+
+    <color name="demo_danger_red">#B91C1C</color>
+    <color name="demo_danger_background">#FEE2E2</color>
+
+    <color name="demo_border">#D9E4EF</color>
+    <color name="demo_light_border">#E2E8F0</color>
+
+    <color name="demo_like_red">#E11D48</color>
+    <color name="demo_like_background">#FFF1F2</color>
+
+    <color name="demo_chip_background">#F1F5F9</color>
+    <color name="demo_shadow">#22000000</color>
+
+</resources>

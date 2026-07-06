@@ -1,0 +1,69 @@
+# Android Studio / IntelliJ
+*.iml
+.idea/
+.kotlin/
+
+# OS files
+.DS_Store
+*/.DS_Store
+Thumbs.db
+
+# Gradle
+.gradle/
+build/
+*/build/
+
+# Local Android configuration
+local.properties
+/local.properties
+
+# Android build outputs
+captures/
+.externalNativeBuild/
+.cxx/
+*.apk
+*.aab
+
+# Keystore files - do not commit signing keys
+*.jks
+*.keystore
+
+# Environment files / Secrets
+.env
+.env.*
+.env.local
+*.env
+
+# Keep example environment files in Git
+!.env.example
+
+# Backend - Python
+.venv/
+venv/
+env/
+backend/.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Admin Portal - Node/Vite
+node_modules/
+admin-portal/node_modules/
+dist/
+admin-portal/dist/
+dist-ssr/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Logs
+logs/
+*.log
+
+# Temporary files
+*.tmp
+*.temp

@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ListSense SDK Documentation</title>
+  <meta
+    name="description"
+    content="ListSense SDK documentation for scrollable list analytics, remote settings, content rules, and dashboard integration."
+  />
+
+  <link rel="stylesheet" href="./styles.css" />
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  <script>
+    mermaid.initialize({
+      startOnLoad: true,
+      theme: "default",
+      securityLevel: "loose"
+    });
+  </script>
+</head>
+
+<body>
+  <header class="topbar">
+    <a class="brand" href="#overview" aria-label="ListSense documentation home">
+      <span class="brand-mark">LS</span>
+      <span>
+        <strong>ListSense SDK</strong>
+        <small>Developer Documentation</small>
+      </span>
+    </a>
+
+    <button class="mobile-menu-button" type="button" aria-label="Open navigation">
+      Menu
+    </button>
+
+    <nav class="top-links" aria-label="Top navigation">
+      <a href="#get-started">Get Started</a>
+      <a href="#how-to-use">How to Use</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#backend-api">API</a>
+    </nav>
+  </header>
+
+  <div class="docs-layout">
+    <aside class="sidebar" aria-label="Documentation navigation">
+      <nav>
+        <a href="#overview">Overview</a>
+        <a href="#use-cases">Use Cases</a>
+        <a href="#features">Features</a>
+        <a href="#screenshots">Product Screenshots</a>
+        <a href="#demo-video">Demo Video</a>
+        <a href="#implementation">Implementation</a>
+        <a href="#get-started">Get Started</a>
+        <a href="#auto-init">Auto Initialization</a>
+        <a href="#how-to-use">How to Use</a>
+        <a href="#functions">SDK Functions</a>
+        <a href="#examples">Examples</a>
+        <a href="#dashboard">Dashboard Guide</a>
+        <a href="#backend-api">Backend API</a>
+        <a href="#database">Database</a>
+        <a href="#diagrams">Diagrams</a>
+        <a href="#security">Security</a>
+      </nav>
+    </aside>
+
+    <main class="content">
+      <section id="overview" class="hero section">
+        <div class="hero-text">
+          <p class="eyebrow">Android SDK Documentation</p>
+          <h1>ListSense SDK</h1>
+          <p class="hero-subtitle">
+            Track scrollable list engagement, measure item attention, send analytics events,
+            and manage remote content rules from a web dashboard.
+          </p>
+
+          <div class="hero-actions">
+            <a class="primary-button" href="#get-started">Get Started</a>
+            <a class="secondary-button" href="#how-to-use">View SDK Usage</a>
+          </div>
+        </div>
+
+        <div class="hero-card">
+          <span class="card-kicker">Core flow</span>
+          <strong>Host App → SDK → Backend → Supabase → Portal</strong>
+          <p>
+            The host app integrates the SDK. The SDK sends events to the backend.
+            The backend stores and aggregates analytics in Supabase. The portal displays insights.
+          </p>
+        </div>
+      </section>
+
+      <section id="use-cases" class="section">
+        <p class="eyebrow">Use Cases</p>
+        <h2>Who can use ListSense?</h2>
+        <p>
+          ListSense is useful for any Android application that contains scrollable content and needs
+          analytics about what users actually see, skip, click, or spend time on.
+        </p>
+
+        <div class="card-grid three">
+          <article class="feature-card">
+            <h3>Social feeds</h3>
+            <p>Measure which posts receive attention, which posts are skipped, and which posts trigger actions.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Shopping lists</h3>
+            <p>Track product exposure, high-interest items, and product interactions inside RecyclerView lists.</p>
+          </article>
+          <article class="feature-card">
+            <h3>Courses and articles</h3>
+            <p>Understand what lessons, articles, comments, or content cards receive meaningful attention.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="features" class="section">
+        <p class="eyebrow">Features</p>
+        <h2>Main SDK capabilities</h2>
+
+        <div class="feature-table">
+          <div><strong>Scroll analytics</strong><span>Visibility tracking, dwell time, skipped items, high-attention items.</span></div>
+          <div><strong>User actions</strong><span>Track custom actions such as like, view, click, save, share, or any action name.</span></div>
+          <div><strong>Remote settings</strong><span>Change thresholds from the dashboard without updating Android code.</span></div>
+          <div><strong>Content filtering</strong><span>Manage remote rules with HIDE, WARNING, and MARK_ONLY actions.</span></div>
+          <div><strong>Batch sending</strong><span>Queue events locally and send them in batches to reduce network calls.</span></div>
+          <div><strong>Privacy aware</strong><span>Uses an anonymous local user identifier instead of personal user data.</span></div>
+        </div>
+      </section>
+
+      <section id="screenshots" class="section screenshots-section">
+        <p class="eyebrow">Product Screenshots</p>
+        <h2>SDK demo app and admin portal</h2>
+        <p>
+          Product screenshots should be placed in <code>docs/images/</code> using the exact file names shown below.
+        </p>
+
+        <div class="screenshot-showcase">
+          <figure class="screenshot-card dashboard-card">
+            <div class="screenshot-image-frame">
+              <img src="./images/portal-dashboard.png" alt="Admin portal dashboard" />
+            </div>
+            <figcaption>
+              <strong>Analytics dashboard</strong>
+              <span>Shows event totals, list usage, item actions, charts, and item-level insights.</span>
+            </figcaption>
+          </figure>
+
+          <div class="screenshot-secondary-grid">
+            <figure class="screenshot-card phone-card">
+              <div class="screenshot-image-frame">
+                <img src="./images/android-demo-feed.png" alt="Android demo feed" />
+              </div>
+              <figcaption>
+                <strong>Android demo feed</strong>
+                <span>Example RecyclerView app that integrates the SDK.</span>
+              </figcaption>
+            </figure>
+
+            <div class="portal-cards-grid">
+              <figure class="screenshot-card small-card">
+                <div class="screenshot-image-frame">
+                  <img src="./images/portal-connect.png" alt="Portal connect page" />
+                </div>
+                <figcaption>
+                  <strong>Connect page</strong>
+                  <span>Connects the portal to an app using an API key.</span>
+                </figcaption>
+              </figure>
+
+              <figure class="screenshot-card small-card">
+                <div class="screenshot-image-frame">
+                  <img src="./images/portal-settings.png" alt="Portal settings page" />
+                </div>
+                <figcaption>
+                  <strong>Remote SDK settings</strong>
+                  <span>Updates measurement thresholds without changing app code.</span>
+                </figcaption>
+              </figure>
+
+              <figure class="screenshot-card small-card wide-small-card">
+                <div class="screenshot-image-frame">
+                  <img src="./images/portal-rules.png" alt="Content rules page" />
+                </div>
+                <figcaption>
+                  <strong>Remote content rules</strong>
+                  <span>Manages HIDE, WARNING, and MARK_ONLY rules from the portal.</span>
+                </figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="demo-video" class="section">
+        <p class="eyebrow">Demo Video</p>
+        <h2>Recommended demo flow</h2>
+        <p>
+          Add the final video link after recording the project demo.
+        </p>
+
+        <div class="video-placeholder">
+          <strong>Demo video link</strong>
+          <code>Add demo video link here</code>
+        </div>
+
+        <ol class="steps">
+          <li>Open the admin portal.</li>
+          <li>Connect using <code>demo-api-key</code>.</li>
+          <li>Show the SDK settings page.</li>
+          <li>Show the content rules page.</li>
+          <li>Run the Android demo app.</li>
+          <li>Scroll through the feed and click like or view.</li>
+          <li>Return to the portal and refresh the dashboard.</li>
+          <li>Show updated analytics.</li>
+        </ol>
+      </section>
+
+      <section id="implementation" class="section">
+        <p class="eyebrow">Implementation</p>
+        <h2>Project implementation overview</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Part</th>
+              <th>Implementation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Android SDK</td>
+              <td>Kotlin library module named <code>listsense-sdk</code>. It exposes a small public API and keeps tracking, queueing, networking, settings, and rule logic internal.</td>
+            </tr>
+            <tr>
+              <td>Android Demo App</td>
+              <td>Kotlin app module named <code>app</code>. It demonstrates how a host application integrates the SDK with a RecyclerView feed.</td>
+            </tr>
+            <tr>
+              <td>Backend Server</td>
+              <td>FastAPI server located in <code>backend</code>. It validates API keys, returns SDK configuration, receives event batches, and exposes portal APIs.</td>
+            </tr>
+            <tr>
+              <td>Database</td>
+              <td>Supabase PostgreSQL stores registered apps, SDK settings, content rules, raw events, and analytics summary tables.</td>
+            </tr>
+            <tr>
+              <td>Admin Portal</td>
+              <td>React and Vite app located in <code>admin-portal</code>. It manages settings, content rules, and analytics dashboards.</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="note">
+          The Android app and the React portal do not access Supabase directly.
+          Supabase credentials stay only on the backend.
+        </div>
+      </section>
+
+      <section id="get-started" class="section">
+        <p class="eyebrow">Get Started</p>
+        <h2>Run the project locally</h2>
+
+        <div class="setup-grid">
+          <article class="setup-card">
+            <span>Step 1</span>
+            <h3>Run the backend</h3>
+            <pre><code>cd backend
+source .venv/bin/activate
+uvicorn main:app --reload --host 0.0.0.0 --port 8000</code></pre>
+            <p>Backend URL: <code>http://127.0.0.1:8000</code></p>
+            <p>Swagger docs: <code>http://127.0.0.1:8000/docs</code></p>
+          </article>
+
+          <article class="setup-card">
+            <span>Step 2</span>
+            <h3>Run the admin portal</h3>
+            <pre><code>cd admin-portal
+npm install
+npm run dev</code></pre>
+            <p>Portal URL: <code>http://localhost:5173</code></p>
+            <p>Demo API key: <code>demo-api-key</code></p>
+          </article>
+
+          <article class="setup-card">
+            <span>Step 3</span>
+            <h3>Run the Android demo app</h3>
+            <p>Open the project in Android Studio and run the <code>app</code> module on an Android emulator.</p>
+            <p>Emulator backend URL: <code>http://10.0.2.2:8000/</code></p>
+          </article>
+        </div>
+      </section>
+
+      <section id="auto-init" class="section">
+        <p class="eyebrow">Auto Init</p>
+        <h2>Automatic SDK initialization</h2>
+        <p>
+          ListSense uses an Android Manifest <code>ContentProvider</code> to support automatic SDK initialization.
+          The host app provides the API key and backend URL using Manifest <code>meta-data</code>.
+        </p>
+
+        <h3>SDK Manifest provider</h3>
+        <pre><code>&lt;provider
+    android:name="com.amit.listsense.sdk.init.ListSenseInitProvider"
+    android:authorities="${applicationId}.ListSenseInitProvider"
+    android:enabled="true"
+    android:exported="false" /&gt;</code></pre>
+
+        <h3>Host app meta-data</h3>
+        <pre><code>&lt;meta-data
+    android:name="com.amit.listsense.API_KEY"
+    android:value="demo-api-key" /&gt;
+
+&lt;meta-data
+    android:name="com.amit.listsense.BASE_URL"
+    android:value="http://10.0.2.2:8000/" /&gt;</code></pre>
+      </section>
+
+      <section id="how-to-use" class="section">
+        <p class="eyebrow">Using the SDK</p>
+        <h2>Basic integration flow</h2>
+
+        <ol class="steps">
+          <li>Add the SDK module to the host app.</li>
+          <li>Provide API key and base URL through Manifest <code>meta-data</code>.</li>
+          <li>Wait for <code>ListSense.onReady</code>.</li>
+          <li>Attach ListSense to a RecyclerView.</li>
+          <li>Track custom user actions when needed.</li>
+          <li>Optionally check content rules before displaying items.</li>
+          <li>Flush events when the app stops or when needed.</li>
+        </ol>
+      </section>
+
+      <section id="functions" class="section">
+        <p class="eyebrow">SDK Functions</p>
+        <h2>Public API reference</h2>
+
+        <div class="api-list">
+          <article>
+            <h3><code>ListSense.onReady</code></h3>
+            <p>Runs a callback after the SDK finishes loading remote settings and content rules.</p>
+            <pre><code>ListSense.onReady {
+    // Attach SDK to RecyclerView
+}</code></pre>
+          </article>
+
+          <article>
+            <h3><code>ListSense.attachToRecyclerView</code></h3>
+            <p>Connects the SDK to a RecyclerView and starts item visibility tracking.</p>
+            <pre><code>ListSense.attachToRecyclerView(
+    recyclerView = recyclerView,
+    listId = "home_feed",
+    itemProvider = { position ->
+        ListSenseItem(
+            itemId = posts[position].id,
+            itemType = posts[position].type,
+            contentText = posts[position].text,
+            position = position
+        )
+    }
+)</code></pre>
+          </article>
+
+          <article>
+            <h3><code>ListSense.trackItemAction</code></h3>
+            <p>Tracks custom item actions such as like, view, click, save, or share.</p>
+            <pre><code>ListSense.trackItemAction(
+    itemId = "post_12",
+    action = "like",
+    listId = "home_feed"
+)</code></pre>
+          </article>
+
+          <article>
+            <h3><code>ListSense.checkItemContent</code></h3>
+            <p>Checks item text against remote content rules and returns a display decision.</p>
+            <pre><code>val result = ListSense.checkItemContent(
+    itemId = "post_12",
+    contentText = "example content",
+    listId = "home_feed",
+    itemType = "post",
+    position = 3
+)</code></pre>
+          </article>
+
+          <article>
+            <h3><code>ListSense.flushEvents</code></h3>
+            <p>Sends queued events to the backend manually.</p>
+            <pre><code>override fun onStop() {
+    super.onStop()
+    ListSense.flushEvents()
+}</code></pre>
+          </article>
+        </div>
+      </section>
+
+      <section id="examples" class="section">
+        <p class="eyebrow">Examples</p>
+        <h2>Common SDK examples</h2>
+
+        <h3>Track a like action</h3>
+        <pre><code>likeButton.setOnClickListener {
+    ListSense.trackItemAction(
+        itemId = post.id,
+        action = "like",
+        listId = "home_feed"
+    )
+}</code></pre>
+
+        <h3>Check content rules before showing an item</h3>
+        <pre><code>val result = ListSense.checkItemContent(
+    itemId = post.id,
+    contentText = post.contentText,
+    listId = "home_feed",
+    itemType = post.type,
+    position = position
+)
+
+when (result.action) {
+    ContentRuleAction.HIDE -> {
+        // Do not show this item
+    }
+
+    ContentRuleAction.WARNING -> {
+        // Show the item with a warning message
+    }
+
+    ContentRuleAction.MARK_ONLY -> {
+        // Show the item with a visual mark
+    }
+
+    null -> {
+        // Show the item normally
+    }
+}</code></pre>
+      </section>
+
+      <section id="dashboard" class="section">
+        <p class="eyebrow">Dashboard</p>
+        <h2>How to use the admin portal</h2>
+
+        <div class="dashboard-guide">
+          <article>
+            <h3>1. Connect an app</h3>
+            <p>Open the portal and enter the API key. For the demo app, use:</p>
+            <pre><code>demo-api-key</code></pre>
+            <p>The portal validates the API key through the backend and loads the connected app metadata.</p>
+          </article>
+
+          <article>
+            <h3>2. Manage SDK settings</h3>
+            <p>Use the SDK Settings page to update thresholds such as high-attention time, skip time, minimum visible percentage, and visibility check delay.</p>
+          </article>
+
+          <article>
+            <h3>3. Manage content rules</h3>
+            <p>Use the Content Rules page to create rules such as:</p>
+            <pre><code>spam -> HIDE
+fake -> WARNING
+scam -> MARK_ONLY</code></pre>
+          </article>
+
+          <article>
+            <h3>4. View analytics</h3>
+            <p>Use the Dashboard page to view total events, list usage, item actions, high-attention items, interacted items, and content rule matches.</p>
+          </article>
+        </div>
+      </section>
+
+      <section id="backend-api" class="section">
+        <p class="eyebrow">Backend API</p>
+        <h2>Backend endpoints</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Endpoint</th>
+              <th>Used By</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>GET</td><td><code>/health</code></td><td>Developer</td><td>Checks that the backend is running.</td></tr>
+            <tr><td>GET</td><td><code>/settings</code></td><td>SDK</td><td>Returns remote SDK measurement settings.</td></tr>
+            <tr><td>GET</td><td><code>/rules</code></td><td>SDK</td><td>Returns active content filtering rules.</td></tr>
+            <tr><td>POST</td><td><code>/events/batch</code></td><td>SDK</td><td>Receives analytics events from the SDK.</td></tr>
+            <tr><td>GET</td><td><code>/events</code></td><td>Developer</td><td>Returns recent stored events.</td></tr>
+            <tr><td>GET</td><td><code>/analytics/dashboard</code></td><td>Portal</td><td>Returns dashboard analytics.</td></tr>
+            <tr><td>GET</td><td><code>/portal/app</code></td><td>Portal</td><td>Connects portal to app using API key.</td></tr>
+            <tr><td>GET</td><td><code>/portal/settings</code></td><td>Portal</td><td>Gets current SDK settings.</td></tr>
+            <tr><td>PUT</td><td><code>/portal/settings</code></td><td>Portal</td><td>Updates SDK settings.</td></tr>
+            <tr><td>GET</td><td><code>/portal/content-rules</code></td><td>Portal</td><td>Gets all content rules.</td></tr>
+            <tr><td>POST</td><td><code>/portal/content-rules</code></td><td>Portal</td><td>Creates a new content rule.</td></tr>
+            <tr><td>PUT</td><td><code>/portal/content-rules/{rule_id}</code></td><td>Portal</td><td>Updates a content rule.</td></tr>
+            <tr><td>DELETE</td><td><code>/portal/content-rules/{rule_id}</code></td><td>Portal</td><td>Deletes a content rule.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Example event batch request</h3>
+        <pre><code>{
+  "apiKey": "demo-api-key",
+  "events": [
+    {
+      "eventId": "7f5e1c3d-1b12-4f4a-9870-123456789abc",
+      "appPackageName": "com.amit.listsense",
+      "anonymousUserId": "anon_123",
+      "sessionId": "session_123",
+      "listId": "travel_demo_feed",
+      "itemId": "post_12",
+      "itemType": "travel",
+      "position": 4,
+      "eventType": "HIGH_ATTENTION",
+      "visibleTimeMs": 6200,
+      "action": null,
+      "hasText": true,
+      "matchedWord": null,
+      "ruleAction": null,
+      "reason": null,
+      "createdAtMs": 1720000000000
+    }
+  ]
+}</code></pre>
+      </section>
+
+      <section id="database" class="section">
+        <p class="eyebrow">Database</p>
+        <h2>Tables and efficiency</h2>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Table</th>
+              <th>Purpose</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>apps</code></td><td>Registered applications and API keys.</td></tr>
+            <tr><td><code>sdk_settings</code></td><td>Remote SDK measurement settings per app.</td></tr>
+            <tr><td><code>content_rules</code></td><td>Remote content filtering rules per app.</td></tr>
+            <tr><td><code>item_events</code></td><td>Raw analytics events received from the SDK.</td></tr>
+            <tr><td><code>analytics_event_totals</code></td><td>Aggregated totals by event type.</td></tr>
+            <tr><td><code>analytics_event_timeseries</code></td><td>Aggregated event counts by time bucket.</td></tr>
+            <tr><td><code>analytics_item_stats</code></td><td>Aggregated item-level analytics.</td></tr>
+            <tr><td><code>analytics_rule_stats</code></td><td>Aggregated content rule match analytics.</td></tr>
+          </tbody>
+        </table>
+
+        <h3>Why summary tables are used</h3>
+        <p>
+          The dashboard does not need to scan all raw events on every request. Raw events are stored in
+          <code>item_events</code>, while frequently used dashboard metrics are stored in summary tables.
+          This keeps dashboard queries faster and more scalable.
+        </p>
+
+        <h3>Recommended indexes</h3>
+        <pre><code>CREATE UNIQUE INDEX IF NOT EXISTS idx_apps_api_key
+ON apps(api_key);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_item_events_event_id
+ON item_events(event_id);
+
+CREATE INDEX IF NOT EXISTS idx_item_events_app_id
+ON item_events(app_id);
+
+CREATE INDEX IF NOT EXISTS idx_item_events_app_created_at
+ON item_events(app_id, created_at);
+
+CREATE INDEX IF NOT EXISTS idx_item_events_app_event_type
+ON item_events(app_id, event_type);
+
+CREATE INDEX IF NOT EXISTS idx_content_rules_app_active
+ON content_rules(app_id, is_active);
+
+CREATE UNIQUE INDEX IF NOT EXISTS idx_sdk_settings_app_id
+ON sdk_settings(app_id);</code></pre>
+
+        <h3>Complexity notes</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>Operation</th>
+              <th>Main Table</th>
+              <th>Expected Complexity</th>
+              <th>Explanation</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Validate API key</td><td><code>apps</code></td><td>O(log n)</td><td>API key lookup uses an indexed column.</td></tr>
+            <tr><td>Load SDK settings</td><td><code>sdk_settings</code></td><td>O(log n)</td><td>One settings row per app.</td></tr>
+            <tr><td>Load active rules</td><td><code>content_rules</code></td><td>O(log n + k)</td><td>Finds active rules for one app.</td></tr>
+            <tr><td>Insert event batch</td><td><code>item_events</code></td><td>O(b)</td><td>b is the number of events in the batch.</td></tr>
+            <tr><td>Avoid duplicate events</td><td><code>item_events</code></td><td>O(log n) per event</td><td>Uses unique event ID index.</td></tr>
+            <tr><td>Dashboard totals</td><td>Analytics tables</td><td>O(k)</td><td>Reads pre-aggregated rows.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="diagrams" class="section">
+        <p class="eyebrow">Diagrams</p>
+        <h2>System diagrams</h2>
+
+        <h3>System architecture</h3>
+        <div class="diagram">
+          <pre class="mermaid">
+flowchart LR
+    A[Android Demo App] --> B[ListSense Android SDK]
+    B --> C[FastAPI Backend]
+    C --> D[Supabase PostgreSQL]
+    E[React Admin Portal] --> C
+
+    B -->|POST events batch| C
+    B -->|GET SDK settings| C
+    B -->|GET content rules| C
+
+    E -->|Manage settings| C
+    E -->|Manage content rules| C
+    E -->|View analytics dashboard| C
+          </pre>
+        </div>
+
+        <h3>Remote configuration sequence</h3>
+        <div class="diagram">
+          <pre class="mermaid">
+sequenceDiagram
+    participant App as Host Android App
+    participant Provider as ListSenseInitProvider
+    participant SDK as ListSense SDK
+    participant Backend as FastAPI Backend
+    participant Cache as SDK Local Memory
+
+    App->>Provider: Application starts
+    Provider->>Provider: Read API_KEY and BASE_URL from Manifest meta-data
+    Provider->>SDK: ListSense.init(context, apiKey, baseUrl)
+
+    SDK->>Backend: GET /settings?apiKey=...
+    Backend-->>SDK: Return SDK measurement settings
+    SDK->>Cache: Cache settings in SettingsManager
+
+    SDK->>Backend: GET /rules?apiKey=...
+    Backend-->>SDK: Return active content rules
+    SDK->>Cache: Cache rules in ContentRuleEngine
+
+    SDK-->>App: ListSense.onReady callback
+    App->>SDK: attachToRecyclerView(...)
+          </pre>
+        </div>
+
+        <h3>Database ERD</h3>
+        <div class="diagram">
+          <pre class="mermaid">
+erDiagram
+    apps {
+        uuid id PK
+        text app_name
+        text package_name
+        text api_key
+        boolean is_active
+        timestamp created_at
+    }
+
+    sdk_settings {
+        uuid id PK
+        uuid app_id FK
+        int high_attention_threshold_ms
+        int skip_threshold_ms
+        int min_visible_percentage
+        int visibility_check_delay_ms
+        timestamp updated_at
+    }
+
+    content_rules {
+        uuid id PK
+        uuid app_id FK
+        text word
+        text action
+        boolean is_active
+        text reason
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    item_events {
+        uuid id PK
+        uuid app_id FK
+        text event_id
+        text app_package_name
+        text anonymous_user_id
+        text session_id
+        text list_id
+        text item_id
+        text item_type
+        int position
+        text event_type
+        bigint visible_time_ms
+        text action
+        boolean has_text
+        text matched_word
+        text rule_action
+        text reason
+        timestamp created_at
+        timestamp received_at
+    }
+
+    analytics_event_totals {
+        uuid app_id FK
+        text event_type
+        bigint total_count
+    }
+
+    analytics_event_timeseries {
+        uuid app_id FK
+        text event_type
+        timestamp bucket_start
+        bigint total_count
+    }
+
+    analytics_item_stats {
+        uuid app_id FK
+        text list_id
+        text item_id
+        text item_type
+        bigint view_count
+        bigint skipped_count
+        bigint high_attention_count
+        bigint action_count
+        bigint total_visible_time_ms
+    }
+
+    analytics_rule_stats {
+        uuid app_id FK
+        text matched_word
+        text rule_action
+        bigint match_count
+    }
+
+    apps ||--o{ sdk_settings : has
+    apps ||--o{ content_rules : has
+    apps ||--o{ item_events : receives
+    apps ||--o{ analytics_event_totals : aggregates
+    apps ||--o{ analytics_event_timeseries : aggregates
+    apps ||--o{ analytics_item_stats : aggregates
+    apps ||--o{ analytics_rule_stats : aggregates
+          </pre>
+        </div>
+
+        <h3>Visibility tracking state diagram</h3>
+        <div class="diagram">
+          <pre class="mermaid">
+stateDiagram-v2
+    [*] --> NotVisible
+    NotVisible --> Visible: item reaches minimum visible percentage
+    Visible --> NotVisible: item becomes not visible
+    Visible --> Finalized: tracker stops or list is detached
+    NotVisible --> EventCreated: visibility time calculated
+    Finalized --> EventCreated: final visible items are closed
+    EventCreated --> Skipped: visible time < skip threshold
+    EventCreated --> ItemView: normal visible time
+    EventCreated --> HighAttention: visible time >= high-attention threshold
+    Skipped --> Queued
+    ItemView --> Queued
+    HighAttention --> Queued
+    Queued --> SentToBackend
+          </pre>
+        </div>
+      </section>
+
+      <section id="security" class="section">
+        <p class="eyebrow">Security</p>
+        <h2>Security notes</h2>
+
+        <ul class="check-list">
+          <li>The SDK and portal use an API key to identify the registered application.</li>
+          <li>The Supabase service role key is stored only in the backend <code>.env</code> file.</li>
+          <li>The Android app and React portal never access Supabase directly.</li>
+          <li>The SDK stores only an anonymous user ID, not personal user information.</li>
+          <li>Settings, rules, and event data are scoped by <code>app_id</code>.</li>
+        </ul>
+      </section>
+
+      <footer class="footer">
+        <strong>ListSense SDK</strong>
+        <span>Scrollable list analytics and remote content filtering for Android apps.</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="./script.js"></script>
+</body>
+</html>
