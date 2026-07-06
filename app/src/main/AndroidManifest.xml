@@ -21,7 +21,7 @@
 
         <meta-data
             android:name="com.amit.listsense.BASE_URL"
-            android:value="http://10.0.2.2:8000/" />
+            android:value="https://listsense-sdk.onrender.com" />
 
         <activity
             android:name=".MainActivity"
