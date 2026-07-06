@@ -23,6 +23,7 @@ object ListSense {
 
     private const val DEFAULT_BASE_URL = "http://10.0.2.2:8000/"
     private const val AUTO_FLUSH_BATCH_SIZE = 5
+    private const val MAX_FLUSH_BATCH_SIZE = 50
 
     private const val DEFAULT_LIST_ID = "default_list"
     private const val UNKNOWN_PACKAGE_NAME = "unknown"
@@ -80,6 +81,11 @@ object ListSense {
             remoteConfigReady = false
         }
 
+        eventQueue.initialize(
+            context = appContext,
+            apiKey = cleanedApiKey
+        )
+
         this.apiKey = cleanedApiKey
         this.appPackageName = appContext.packageName
         this.anonymousUserId = AnonymousUserManager.getOrCreateAnonymousUserId(appContext)
@@ -90,6 +96,10 @@ object ListSense {
         refreshRemoteConfig(
             onComplete = {
                 markReady()
+
+                // Try to resend locally saved events from previous app sessions.
+                flushEventsInternal()
+
                 onReady?.invoke()
             }
         )
@@ -327,7 +337,9 @@ object ListSense {
     private fun flushEventsInternal() {
         val resolvedApiKey = apiKey
         val sender = eventSender
-        val pendingEvents = eventQueue.getPendingEvents()
+        val pendingEvents = eventQueue.getPendingEvents(
+            limit = MAX_FLUSH_BATCH_SIZE
+        )
 
         if (resolvedApiKey.isNullOrBlank() || sender == null || pendingEvents.isEmpty()) {
             return
@@ -359,6 +371,8 @@ object ListSense {
                 autoFlushIfNeeded()
             },
             onFailure = {
+                // Keep events in the local queue.
+                // They will be retried on the next flush or next app start.
                 markFlushFinished()
             }
         )
@@ -429,7 +443,6 @@ object ListSense {
 
         trackers.clear()
         listSessions.clear()
-        eventQueue.clear()
         contentRuleEngine.updateRules(emptyList())
         settingsManager.updateSettings(ListSenseSettings())
 
