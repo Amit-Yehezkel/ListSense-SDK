@@ -6,7 +6,7 @@
   <title>ListSense SDK Documentation</title>
   <meta
     name="description"
-    content="ListSense SDK documentation for scrollable list analytics, remote settings, content rules, and dashboard integration."
+    content="ListSense SDK documentation for scrollable list analytics, persistent local event queue, remote settings, content rules, and dashboard integration."
   />
 
   <link rel="stylesheet" href="./styles.css" />
@@ -38,6 +38,7 @@
     <nav class="top-links" aria-label="Top navigation">
       <a href="#get-started">Get Started</a>
       <a href="#how-to-use">How to Use</a>
+      <a href="#event-queue">Event Queue</a>
       <a href="#dashboard">Dashboard</a>
       <a href="#backend-api">API</a>
     </nav>
@@ -57,6 +58,7 @@
         <a href="#how-to-use">How to Use</a>
         <a href="#functions">SDK Functions</a>
         <a href="#examples">Examples</a>
+        <a href="#event-queue">Persistent Event Queue</a>
         <a href="#dashboard">Dashboard Guide</a>
         <a href="#backend-api">Backend API</a>
         <a href="#database">Database</a>
@@ -71,8 +73,8 @@
           <p class="eyebrow">Android SDK Documentation</p>
           <h1>ListSense SDK</h1>
           <p class="hero-subtitle">
-            Track scrollable list engagement, measure item attention, send analytics events,
-            and manage remote content rules from a web dashboard.
+            Track scrollable list engagement, measure item attention, store pending events locally,
+            send analytics events in batches, and manage remote content rules from a web dashboard.
           </p>
 
           <div class="hero-actions">
@@ -85,8 +87,9 @@
           <span class="card-kicker">Core flow</span>
           <strong>Host App → SDK → Backend → Supabase → Portal</strong>
           <p>
-            The host app integrates the SDK. The SDK sends events to the backend.
-            The backend stores and aggregates analytics in Supabase. The portal displays insights.
+            The host app integrates the SDK. The SDK tracks RecyclerView activity, stores pending events
+            in a persistent local queue, and sends them to the backend. The backend stores and aggregates
+            analytics in Supabase. The portal displays insights and manages remote rules.
           </p>
         </div>
       </section>
@@ -124,7 +127,7 @@
           <div><strong>User actions</strong><span>Track custom actions such as like, view, click, save, share, or any action name.</span></div>
           <div><strong>Remote settings</strong><span>Change thresholds from the dashboard without updating Android code.</span></div>
           <div><strong>Content filtering</strong><span>Manage remote rules with HIDE, WARNING, and MARK_ONLY actions.</span></div>
-          <div><strong>Batch sending</strong><span>Queue events locally and send them in batches to reduce network calls.</span></div>
+          <div><strong>Persistent batch sending</strong><span>Store events in a local SharedPreferences queue and send them in batches to reduce network calls and prevent data loss.</span></div>
           <div><strong>Privacy aware</strong><span>Uses an anonymous local user identifier instead of personal user data.</span></div>
         </div>
       </section>
@@ -197,12 +200,21 @@
         <p class="eyebrow">Demo Video</p>
         <h2>Recommended demo flow</h2>
         <p>
-          Add the final video link after recording the project demo.
+          Watch a short demo video that presents the project idea, the SDK architecture,
+          the Android demo app, the backend, the database, and the admin portal.
         </p>
 
         <div class="video-placeholder">
-          <strong>Demo video link</strong>
-          <code>Add demo video link here</code>
+          <strong>Demo video</strong>
+          <p>
+            Watch a short presentation video that explains the ListSense SDK idea,
+            the problem it solves, the Android SDK, backend, database, and admin portal.
+          </p>
+
+          <video controls width="100%">
+            <source src="./videos/listsense-sdk.mp4" type="video/mp4" />
+            Your browser does not support the video tag.
+          </video>
         </div>
 
         <ol class="steps">
@@ -231,7 +243,7 @@
           <tbody>
             <tr>
               <td>Android SDK</td>
-              <td>Kotlin library module named <code>listsense-sdk</code>. It exposes a small public API and keeps tracking, queueing, networking, settings, and rule logic internal.</td>
+              <td>Kotlin library module named <code>listsense-sdk</code>. It exposes a small public API and keeps tracking, persistent event queueing, networking, settings, and rule logic internal.</td>
             </tr>
             <tr>
               <td>Android Demo App</td>
@@ -239,7 +251,7 @@
             </tr>
             <tr>
               <td>Backend Server</td>
-              <td>FastAPI server located in <code>backend</code>. It validates API keys, returns SDK configuration, receives event batches, and exposes portal APIs.</td>
+              <td>FastAPI server located in <code>backend</code>. It validates API keys, returns SDK configuration, receives event batches, exposes health endpoints, and exposes portal APIs.</td>
             </tr>
             <tr>
               <td>Database</td>
@@ -264,18 +276,35 @@
 
         <div class="setup-grid">
           <article class="setup-card">
+            <span>Step 0</span>
+            <h3>Prepare Supabase</h3>
+            <p>Create a Supabase project and run the database setup file:</p>
+            <pre><code>database/supabase_schema.sql</code></pre>
+            <p>This creates the required tables, indexes, RPC functions, and demo data.</p>
+            <p>Demo API key: <code>demo-api-key</code></p>
+          </article>
+
+          <article class="setup-card">
             <span>Step 1</span>
             <h3>Run the backend</h3>
+            <p>Create a local <code>backend/.env</code> file based on <code>backend/.env.example</code>:</p>
+            <pre><code>SUPABASE_URL=your_supabase_project_url
+SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
+ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173</code></pre>
             <pre><code>cd backend
-source .venv/bin/activate
+pip install -r requirements.txt
 uvicorn main:app --reload --host 0.0.0.0 --port 8000</code></pre>
             <p>Backend URL: <code>http://127.0.0.1:8000</code></p>
             <p>Swagger docs: <code>http://127.0.0.1:8000/docs</code></p>
+            <p>Health check: <code>http://127.0.0.1:8000/health</code></p>
+            <p>Database health check: <code>http://127.0.0.1:8000/health/db</code></p>
           </article>
 
           <article class="setup-card">
             <span>Step 2</span>
             <h3>Run the admin portal</h3>
+            <p>Create a local <code>admin-portal/.env</code> file based on <code>admin-portal/.env.example</code>:</p>
+            <pre><code>VITE_API_BASE_URL=http://127.0.0.1:8000</code></pre>
             <pre><code>cd admin-portal
 npm install
 npm run dev</code></pre>
@@ -328,7 +357,8 @@ npm run dev</code></pre>
           <li>Attach ListSense to a RecyclerView.</li>
           <li>Track custom user actions when needed.</li>
           <li>Optionally check content rules before displaying items.</li>
-          <li>Flush events when the app stops or when needed.</li>
+          <li>Let the SDK queue events locally and send them automatically in batches.</li>
+          <li>Flush events manually when the app stops or when needed.</li>
         </ol>
       </section>
 
@@ -386,7 +416,7 @@ npm run dev</code></pre>
 
           <article>
             <h3><code>ListSense.flushEvents</code></h3>
-            <p>Sends queued events to the backend manually.</p>
+            <p>Sends queued events to the backend manually. If sending fails, events remain in the local queue and are retried later.</p>
             <pre><code>override fun onStop() {
     super.onStop()
     ListSense.flushEvents()
@@ -436,6 +466,44 @@ when (result.action) {
 }</code></pre>
       </section>
 
+      <section id="event-queue" class="section">
+        <p class="eyebrow">Persistent Queue</p>
+        <h2>Persistent local event queue</h2>
+
+        <p>
+          The SDK includes an internal persistent local event queue. When an event is created,
+          it is added to the SDK queue and saved locally using <code>SharedPreferences</code>.
+        </p>
+
+        <p>
+          This helps prevent event loss when the device is offline, the backend is temporarily unavailable,
+          or the app is closed before pending events are sent.
+        </p>
+
+        <div class="feature-table">
+          <div><strong>Storage</strong><span>Pending events are stored in memory and in <code>SharedPreferences</code>.</span></div>
+          <div><strong>Retry behavior</strong><span>When the SDK starts again, it loads saved pending events and tries to send them again.</span></div>
+          <div><strong>Batch size</strong><span>Events are sent in batches to reduce network calls.</span></div>
+          <div><strong>Safety limit</strong><span>The SDK keeps up to 200 pending events locally to avoid unlimited local storage growth.</span></div>
+          <div><strong>Failure behavior</strong><span>If sending fails, events remain in the queue and are retried later.</span></div>
+          <div><strong>Host app responsibility</strong><span>The queue is internal, so the host app does not need to manage it manually.</span></div>
+        </div>
+
+        <h3>Queue flow</h3>
+        <ol class="steps">
+          <li>The SDK creates an event from visibility tracking, content rule matching, or a user action.</li>
+          <li>The event is added to the internal queue.</li>
+          <li>The queue is persisted locally using <code>SharedPreferences</code>.</li>
+          <li>The SDK sends pending events to the backend in batches.</li>
+          <li>If sending succeeds, the sent events are removed from the queue.</li>
+          <li>If sending fails, the events remain saved and are retried later.</li>
+        </ol>
+
+        <div class="note">
+          Maximum pending events kept locally: <strong>200</strong>.
+        </div>
+      </section>
+
       <section id="dashboard" class="section">
         <p class="eyebrow">Dashboard</p>
         <h2>How to use the admin portal</h2>
@@ -482,7 +550,9 @@ scam -> MARK_ONLY</code></pre>
             </tr>
           </thead>
           <tbody>
+            <tr><td>GET</td><td><code>/</code></td><td>Developer</td><td>Returns basic API information.</td></tr>
             <tr><td>GET</td><td><code>/health</code></td><td>Developer</td><td>Checks that the backend is running.</td></tr>
+            <tr><td>GET</td><td><code>/health/db</code></td><td>Developer</td><td>Checks that the backend can connect to Supabase.</td></tr>
             <tr><td>GET</td><td><code>/settings</code></td><td>SDK</td><td>Returns remote SDK measurement settings.</td></tr>
             <tr><td>GET</td><td><code>/rules</code></td><td>SDK</td><td>Returns active content filtering rules.</td></tr>
             <tr><td>POST</td><td><code>/events/batch</code></td><td>SDK</td><td>Receives analytics events from the SDK.</td></tr>
@@ -555,26 +625,15 @@ scam -> MARK_ONLY</code></pre>
         </p>
 
         <h3>Recommended indexes</h3>
-        <pre><code>CREATE UNIQUE INDEX IF NOT EXISTS idx_apps_api_key
-ON apps(api_key);
-
-CREATE UNIQUE INDEX IF NOT EXISTS idx_item_events_event_id
-ON item_events(event_id);
-
-CREATE INDEX IF NOT EXISTS idx_item_events_app_id
-ON item_events(app_id);
-
-CREATE INDEX IF NOT EXISTS idx_item_events_app_created_at
-ON item_events(app_id, created_at);
-
-CREATE INDEX IF NOT EXISTS idx_item_events_app_event_type
-ON item_events(app_id, event_type);
-
-CREATE INDEX IF NOT EXISTS idx_content_rules_app_active
-ON content_rules(app_id, is_active);
-
-CREATE UNIQUE INDEX IF NOT EXISTS idx_sdk_settings_app_id
-ON sdk_settings(app_id);</code></pre>
+        <pre><code>apps.api_key
+item_events.app_id + received_at
+item_events.app_id + created_at
+item_events.app_id + event_type
+item_events.app_id + session_id
+content_rules.app_id + is_active
+content_rules.app_id + lower(word)
+analytics_item_stats high-attention sorting
+analytics_item_stats action sorting</code></pre>
 
         <h3>Complexity notes</h3>
         <table>
@@ -591,7 +650,8 @@ ON sdk_settings(app_id);</code></pre>
             <tr><td>Load SDK settings</td><td><code>sdk_settings</code></td><td>O(log n)</td><td>One settings row per app.</td></tr>
             <tr><td>Load active rules</td><td><code>content_rules</code></td><td>O(log n + k)</td><td>Finds active rules for one app.</td></tr>
             <tr><td>Insert event batch</td><td><code>item_events</code></td><td>O(b)</td><td>b is the number of events in the batch.</td></tr>
-            <tr><td>Avoid duplicate events</td><td><code>item_events</code></td><td>O(log n) per event</td><td>Uses unique event ID index.</td></tr>
+            <tr><td>Avoid duplicate events</td><td><code>item_events</code></td><td>O(log n) per event</td><td>Uses unique app ID and event ID constraint.</td></tr>
+            <tr><td>Update analytics summaries</td><td>Analytics tables</td><td>O(b)</td><td>Each inserted event updates a small number of summary rows.</td></tr>
             <tr><td>Dashboard totals</td><td>Analytics tables</td><td>O(k)</td><td>Reads pre-aggregated rows.</td></tr>
           </tbody>
         </table>
@@ -644,6 +704,30 @@ sequenceDiagram
 
     SDK-->>App: ListSense.onReady callback
     App->>SDK: attachToRecyclerView(...)
+          </pre>
+        </div>
+
+        <h3>Persistent event queue sequence</h3>
+        <div class="diagram">
+          <pre class="mermaid">
+sequenceDiagram
+    participant SDK as ListSense SDK
+    participant Queue as EventQueue
+    participant Local as SharedPreferences
+    participant Backend as FastAPI Backend
+
+    SDK->>Queue: enqueue(event)
+    Queue->>Local: persist pending events
+    SDK->>Queue: getPendingEvents(limit)
+    SDK->>Backend: POST /events/batch
+    alt Send succeeds
+        Backend-->>SDK: success
+        SDK->>Queue: remove sent events
+        Queue->>Local: persist updated queue
+    else Send fails
+        Backend-->>SDK: error / unavailable
+        SDK->>Queue: keep events for retry
+    end
           </pre>
         </div>
 
@@ -707,6 +791,7 @@ erDiagram
         uuid app_id FK
         text event_type
         bigint total_count
+        timestamp updated_at
     }
 
     analytics_event_timeseries {
@@ -714,6 +799,7 @@ erDiagram
         text event_type
         timestamp bucket_start
         bigint total_count
+        timestamp updated_at
     }
 
     analytics_item_stats {
@@ -721,11 +807,15 @@ erDiagram
         text list_id
         text item_id
         text item_type
+        int position
         bigint view_count
         bigint skipped_count
         bigint high_attention_count
         bigint action_count
         bigint total_visible_time_ms
+        bigint max_visible_time_ms
+        timestamp last_event_at
+        timestamp updated_at
     }
 
     analytics_rule_stats {
@@ -733,6 +823,7 @@ erDiagram
         text matched_word
         text rule_action
         bigint match_count
+        timestamp updated_at
     }
 
     apps ||--o{ sdk_settings : has
@@ -761,7 +852,9 @@ stateDiagram-v2
     Skipped --> Queued
     ItemView --> Queued
     HighAttention --> Queued
-    Queued --> SentToBackend
+    Queued --> PersistedLocally
+    PersistedLocally --> SentToBackend: batch send succeeds
+    PersistedLocally --> PersistedLocally: batch send fails and will retry later
           </pre>
         </div>
       </section>
@@ -771,17 +864,20 @@ stateDiagram-v2
         <h2>Security notes</h2>
 
         <ul class="check-list">
-          <li>The SDK and portal use an API key to identify the registered application.</li>
+          <li>The SDK uses an API key to identify the registered application.</li>
           <li>The Supabase service role key is stored only in the backend <code>.env</code> file.</li>
           <li>The Android app and React portal never access Supabase directly.</li>
-          <li>The SDK stores only an anonymous user ID, not personal user information.</li>
+          <li>The SDK stores only an anonymous local user ID, not personal user information.</li>
+          <li>The SDK stores pending analytics events locally only for retry and delivery reliability.</li>
           <li>Settings, rules, and event data are scoped by <code>app_id</code>.</li>
+          <li>The demo portal uses the app API key for simplicity.</li>
+          <li>In a production version, the portal should use separate admin authentication and the SDK API key should not allow administrative actions.</li>
         </ul>
       </section>
 
       <footer class="footer">
         <strong>ListSense SDK</strong>
-        <span>Scrollable list analytics and remote content filtering for Android apps.</span>
+        <span>Scrollable list analytics, persistent event queueing, and remote content filtering for Android apps.</span>
       </footer>
     </main>
   </div>

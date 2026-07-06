@@ -140,11 +140,9 @@ docs/images/portal-rules.png
 
 ## Demo Video
 
-Add the demo video link here:
+[Watch the demo video](docs/videos/listsense-sdk.mp4)
 
-```text
-Add demo video link here
-```
+The video presents the main idea of ListSense SDK, the problem it solves, the SDK architecture, the Android demo app, the backend, the database, and the admin portal.
 
 Recommended demo flow:
 
