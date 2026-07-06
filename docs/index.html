@@ -6,7 +6,7 @@
   <title>ListSense SDK Documentation</title>
   <meta
     name="description"
-    content="ListSense SDK documentation for scrollable list analytics, persistent local event queue, remote settings, content rules, and dashboard integration."
+    content="ListSense SDK documentation for scrollable list analytics, persistent local event queue, Render cloud backend, JitPack installation, remote settings, content rules, and dashboard integration."
   />
 
   <link rel="stylesheet" href="./styles.css" />
@@ -37,6 +37,7 @@
 
     <nav class="top-links" aria-label="Top navigation">
       <a href="#get-started">Get Started</a>
+      <a href="#jitpack">JitPack</a>
       <a href="#how-to-use">How to Use</a>
       <a href="#event-queue">Event Queue</a>
       <a href="#dashboard">Dashboard</a>
@@ -54,6 +55,7 @@
         <a href="#demo-video">Demo Video</a>
         <a href="#implementation">Implementation</a>
         <a href="#get-started">Get Started</a>
+        <a href="#jitpack">JitPack Installation</a>
         <a href="#auto-init">Auto Initialization</a>
         <a href="#how-to-use">How to Use</a>
         <a href="#functions">SDK Functions</a>
@@ -85,11 +87,11 @@
 
         <div class="hero-card">
           <span class="card-kicker">Core flow</span>
-          <strong>Host App → SDK → Backend → Supabase → Portal</strong>
+          <strong>Host App → SDK → Render Backend → Supabase → Portal</strong>
           <p>
             The host app integrates the SDK. The SDK tracks RecyclerView activity, stores pending events
-            in a persistent local queue, and sends them to the backend. The backend stores and aggregates
-            analytics in Supabase. The portal displays insights and manages remote rules.
+            in a persistent local queue, and sends them to the cloud backend deployed on Render.
+            The backend stores and aggregates analytics in Supabase. The portal displays insights and manages remote rules.
           </p>
         </div>
       </section>
@@ -272,7 +274,7 @@
 
       <section id="get-started" class="section">
         <p class="eyebrow">Get Started</p>
-        <h2>Run the project locally</h2>
+        <h2>Run the project locally or with the cloud backend</h2>
 
         <div class="setup-grid">
           <article class="setup-card">
@@ -286,7 +288,7 @@
 
           <article class="setup-card">
             <span>Step 1</span>
-            <h3>Run the backend</h3>
+            <h3>Run the backend locally</h3>
             <p>Create a local <code>backend/.env</code> file based on <code>backend/.env.example</code>:</p>
             <pre><code>SUPABASE_URL=your_supabase_project_url
 SUPABASE_SERVICE_ROLE_KEY=your_supabase_service_role_key
@@ -302,9 +304,22 @@ uvicorn main:app --reload --host 0.0.0.0 --port 8000</code></pre>
 
           <article class="setup-card">
             <span>Step 2</span>
+            <h3>Use the Render cloud backend</h3>
+            <p>The FastAPI backend is deployed on Render and can be used without running the backend locally.</p>
+            <p>Cloud backend URL: <code>https://listsense-sdk.onrender.com</code></p>
+            <p>Cloud Swagger docs: <code>https://listsense-sdk.onrender.com/docs</code></p>
+            <p>Cloud health check: <code>https://listsense-sdk.onrender.com/health</code></p>
+            <p>Cloud database health check: <code>https://listsense-sdk.onrender.com/health/db</code></p>
+          </article>
+
+          <article class="setup-card">
+            <span>Step 3</span>
             <h3>Run the admin portal</h3>
-            <p>Create a local <code>admin-portal/.env</code> file based on <code>admin-portal/.env.example</code>:</p>
+            <p>Create a local <code>admin-portal/.env</code> file based on <code>admin-portal/.env.example</code>.</p>
+            <p>For local backend development:</p>
             <pre><code>VITE_API_BASE_URL=http://127.0.0.1:8000</code></pre>
+            <p>For cloud backend usage:</p>
+            <pre><code>VITE_API_BASE_URL=https://listsense-sdk.onrender.com</code></pre>
             <pre><code>cd admin-portal
 npm install
 npm run dev</code></pre>
@@ -313,12 +328,61 @@ npm run dev</code></pre>
           </article>
 
           <article class="setup-card">
-            <span>Step 3</span>
+            <span>Step 4</span>
             <h3>Run the Android demo app</h3>
             <p>Open the project in Android Studio and run the <code>app</code> module on an Android emulator.</p>
-            <p>Emulator backend URL: <code>http://10.0.2.2:8000/</code></p>
+            <p>For local backend testing on an emulator: <code>http://10.0.2.2:8000/</code></p>
+            <p>For cloud backend testing: <code>https://listsense-sdk.onrender.com/</code></p>
+            <p>The Android SDK base URL must end with <code>/</code>.</p>
           </article>
         </div>
+      </section>
+
+      <section id="jitpack" class="section">
+        <p class="eyebrow">JitPack</p>
+        <h2>Install ListSense SDK with JitPack</h2>
+
+        <p>
+          ListSense SDK is published through JitPack and can be added to an external Android project.
+        </p>
+
+        <h3>Step 1: Add JitPack repository</h3>
+        <p>In the root <code>settings.gradle.kts</code> file of the host Android project:</p>
+        <pre><code>dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+
+    repositories {
+        google()
+        mavenCentral()
+        maven { url = uri("https://jitpack.io") }
+    }
+}</code></pre>
+
+        <h3>Step 2: Add the SDK dependency</h3>
+        <p>In the app module <code>build.gradle.kts</code> file:</p>
+        <pre><code>dependencies {
+    implementation("com.github.Amit-Yehezkel:ListSense-SDK:v1.0.0")
+}</code></pre>
+
+        <h3>Step 3: Configure the SDK</h3>
+        <p>In the host app <code>AndroidManifest.xml</code>:</p>
+        <pre><code>&lt;meta-data
+    android:name="com.amit.listsense.API_KEY"
+    android:value="demo-api-key" /&gt;
+
+&lt;meta-data
+    android:name="com.amit.listsense.BASE_URL"
+    android:value="https://listsense-sdk.onrender.com/" /&gt;</code></pre>
+
+        <div class="note">
+          The backend base URL must end with <strong>/</strong> when used by the Android SDK.
+        </div>
+
+        <h3>Local module development</h3>
+        <p>Inside this repository, the Android demo app can also use the SDK module directly:</p>
+        <pre><code>dependencies {
+    implementation(project(":listsense-sdk"))
+}</code></pre>
       </section>
 
       <section id="auto-init" class="section">
@@ -342,6 +406,11 @@ npm run dev</code></pre>
     android:value="demo-api-key" /&gt;
 
 &lt;meta-data
+    android:name="com.amit.listsense.BASE_URL"
+    android:value="https://listsense-sdk.onrender.com/" /&gt;</code></pre>
+
+        <p>For local emulator testing, the backend URL can be changed to:</p>
+        <pre><code>&lt;meta-data
     android:name="com.amit.listsense.BASE_URL"
     android:value="http://10.0.2.2:8000/" /&gt;</code></pre>
       </section>
@@ -567,6 +636,10 @@ scam -> MARK_ONLY</code></pre>
             <tr><td>DELETE</td><td><code>/portal/content-rules/{rule_id}</code></td><td>Portal</td><td>Deletes a content rule.</td></tr>
           </tbody>
         </table>
+
+        <h3>Cloud API documentation</h3>
+        <p>The deployed backend Swagger documentation is available at:</p>
+        <pre><code>https://listsense-sdk.onrender.com/docs</code></pre>
 
         <h3>Example event batch request</h3>
         <pre><code>{
@@ -865,7 +938,7 @@ stateDiagram-v2
 
         <ul class="check-list">
           <li>The SDK uses an API key to identify the registered application.</li>
-          <li>The Supabase service role key is stored only in the backend <code>.env</code> file.</li>
+          <li>The Supabase service role key is stored only in the backend <code>.env</code> file or as a Render environment variable.</li>
           <li>The Android app and React portal never access Supabase directly.</li>
           <li>The SDK stores only an anonymous local user ID, not personal user information.</li>
           <li>The SDK stores pending analytics events locally only for retry and delivery reliability.</li>
@@ -877,7 +950,7 @@ stateDiagram-v2
 
       <footer class="footer">
         <strong>ListSense SDK</strong>
-        <span>Scrollable list analytics, persistent event queueing, and remote content filtering for Android apps.</span>
+        <span>Scrollable list analytics, persistent event queueing, Render backend deployment, JitPack publishing, and remote content filtering for Android apps.</span>
       </footer>
     </main>
   </div>
