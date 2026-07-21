@@ -712,7 +712,7 @@ The backend is responsible for:
 ## API Endpoints
 
 | Method | Endpoint | Used By | Description |
-|---|---|---|
+|---|---|---|---|
 | GET | `/` | Developer | Returns basic API information |
 | GET | `/health` | Developer | Checks that the backend is running |
 | GET | `/health/db` | Developer | Checks backend connection to Supabase |
