@@ -185,18 +185,6 @@ docs/images/portal-rules.png
 
 The video presents the main idea of ListSense SDK, the problem it solves, the SDK architecture, the Android demo app, the backend, the database, and the admin portal.
 
-Recommended demo flow:
-
-1. Open the admin portal.
-2. Connect using `demo-api-key`.
-3. Show the SDK settings page.
-4. Show the content rules page.
-5. Run the Android demo app.
-6. Scroll through the feed.
-7. Like or view items.
-8. Return to the portal and refresh the dashboard.
-9. Show updated analytics.
-
 ---
 
 ## Project Structure
@@ -1130,25 +1118,3 @@ Security notes
 ```text
 demo-api-key
 ```
-
----
-
-## License
-
-This project is licensed under the MIT License.
-
-See the `LICENSE` file for details.
-
----
-
-## Future Improvements
-
-- Deploy the admin portal to Vercel, Netlify, or another static hosting service.
-- Add full authentication for portal users.
-- Improve persistent queue storage using Room or DataStore for larger production-scale queues.
-- Add more advanced analytics filters.
-- Add more flexible rule matching, such as regex or whole-word matching.
-- Add automated tests for SDK tracking, rule matching, and backend endpoints.
-- Add production-level API key management.
-- Separate SDK API keys from portal admin permissions.
-- Add support for more list frameworks beyond RecyclerView.
